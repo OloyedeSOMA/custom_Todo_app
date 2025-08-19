@@ -1,103 +1,111 @@
-import Image from "next/image";
+"use client";
+import { useState, useEffect } from 'react';
+import { useTodos } from './hooks/context/TodoProvider';
+// import useTodos from './hooks/useTodos';
+import Link from 'next/link';
+import Image from 'next/image';
+import AddIcon from '@mui/icons-material/Add';
+import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
+import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
+import DeleteOutlinedIcon from '@mui/icons-material/DeleteOutlined';
+import CreateTodoModal from './components/CreateTodoModal';
+import EditTodoModal from './components/EditTodoModal';
 
 export default function Home() {
-  return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              app/page.js
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+  
+  const [search, setSearch] = useState("");
+  const [selectedTodo, setSelectedTodo]= useState(null);
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [showEditModal, setShowEditModal] = useState(false);
+  const { todos, updateCompleted, deleteTodo, createTodo, editTodo} = useTodos();
+  
+ 
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+ 
+  
+  const displayedTodos = search
+    ? todos.filter(todo =>
+        todo.title.toLowerCase().includes(search.toLowerCase())
+      )
+    : todos;
+
+    
+
+
+  return (
+    <div className="font-sans relative  items-center justify-items-center min-h-screen">
+      <main className="w-full  h-100vh" align="center">
+        <div className="w-full h-auto flex justify-center " align="center">
+          <input type="text" placeholder="search todo" value={search}
+        onChange={(e) => setSearch(e.target.value)} className="w-[50%] h-[40px] p-5 mr-5 rounded-xl  border-2 border-outline:none border-[#6C63FF]"/>
+          <select className="bg-[#6C63FF] w-[50px] h-[30px] text-white rounded-sm mr-5 ">
+            <option>ALL</option>
+            <option>COMPLETED</option>
+          </select>
+
+          <div className="bg-[#6C63FF] w-[50px] h-[30px] rounded-sm p-1">
+            <Image src="/images/darkIcon.png" alt="add icon" width="20" height="10"/>
+          </div>
         </div>
+       
+        
+        
+        {displayedTodos.length===0?
+        (<div className="flex flex-cols justify-center items-center">
+          <Image
+            src="/images/empty.png"
+            alt="add icon"
+            width={0}
+            height={0}
+            sizes="100vw"
+            className="w-auto h-auto max-w-[150px]" 
+          />
+          
+        </div>): (displayedTodos.map(todo=>(
+          
+          <div key={todo.id} className="w-full md:w-[50%] h-auto mt-5 p-3 flex flex-start justify-evenly border-b-2 border-[#6C63FF] items-center justify-self-center" align="center">
+            <input type="checkbox" checked={todo.completed} onChange={ async (e) => await updateCompleted(todo.id, e.target.checked)} />
+            <h3 className="w-[200px]">{todo.title}</h3>
+            {/* this is to get updated data for details page */}
+            <Link href={{pathname: `${todo.id}`,query: {id:todo.id, title: todo.title, completed: todo.completed }}}><div className="w-auto p-1  mr-2 md:mr-0 bg-[#6C63FF] rounded-sm text-white cursor-pointer"><VisibilityOutlinedIcon/></div></Link>
+            <div className="w-auto p-1 mr-2 md:mr-0 bg-[#6C63FF] rounded-sm text-white cursor-pointer" onClick={() => {
+              setSelectedTodo(todo);
+              setShowEditModal(true);
+            }}><EditOutlinedIcon/></div>
+            <div className="w-auto p-1  mr-2 md:mr-0 bg-red-500 rounded-sm text-white cursor-pointer" onClick={ async ()=> await deleteTodo(todo.id)}>  <DeleteOutlinedIcon/></div>
+          </div>
+
+          
+          
+          
+        )))} 
+
       </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
+      {showAddModal && (
+        <CreateTodoModal
+          onClose={() => setShowAddModal(false)}
+          createTodo ={createTodo}
+          
+        />
+      )}
+      {showEditModal && (
+        <EditTodoModal
+          onClose={() => setShowEditModal(false)}
+        todo={selectedTodo}
+        editTodo ={editTodo}
+        // onSave={handleUpdate}
+        />
+      )}
+
+
+
+      
+      <div className="bg-[#6C63FF] cursor-pointer flex text-white absolute bottom-20 md:bottom-30 right-30 w-[150px] h-auto rounded-sm p-1" onClick={() => setShowAddModal(true)}>
+        <span className='mr-1'>Add New Todo</span>    
+        <AddIcon/>
+      </div>
     </div>
+
+    
   );
 }
